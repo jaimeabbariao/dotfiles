@@ -1,62 +1,19 @@
-if not vim.g.vscode then
-  return {}
+local vscode = require("vscode")
+local function action(keys, command, modes)
+  vim.keymap.set(modes or "n", keys, function()
+    vscode.call(command)
+  end, { desc = command })
 end
 
-local vscode = require("vscode")
-
--- Override snacks_picker keybinds with VSCode/Cursor equivalents.
---
--- These are defined on the snacks.nvim spec (not via vim.keymap.set) so that
--- lazy.nvim's key dedup (by lhs+mode, last spec wins) REPLACES the default
--- snacks mappings instead of layering on top of them. Our lua/plugins files
--- load after the LazyVim extras, so the snacks picker implementations are
--- never invoked. Modes must match the defaults to fully shadow them.
---
--- This file early-returns {} outside VSCode, so native Neovim keeps the real
--- snacks pickers untouched.
-return {
-  {
-    "folke/snacks.nvim",
-    keys = {
-      -- Find all references (snacks default here is grep-word; remapped per request)
-      {
-        "<leader>sw",
-        function()
-          vscode.call("references-view.findReferences")
-        end,
-        desc = "Find all references",
-        mode = { "n", "x" },
-      },
-      -- Grep across files
-      {
-        "<leader>sg",
-        function()
-          vscode.call("workbench.action.findInFiles")
-        end,
-        desc = "Grep (find in files)",
-      },
-      -- File search (quick open)
-      {
-        "<leader>ff",
-        function()
-          vscode.call("workbench.action.quickOpen")
-        end,
-        desc = "Find files",
-      },
-      {
-        "<leader><leader>",
-        function()
-          vscode.call("workbench.action.quickOpen")
-        end,
-        desc = "Find files (alt)",
-      },
-      {
-        "<leader>e",
-        function()
-          vscode.call("workbench.action.toggleSidebarVisibility")
-        end,
-        desc = "Toggle explorer",
-      },
-    },
-  },
-}
+action("<leader>sw", "references-view.findReferences", { "n", "x" })
+action("<leader>sg", "workbench.action.findInFiles")
+action("<leader>ff", "workbench.action.quickOpen")
+action("<leader><leader>", "workbench.action.quickOpen")
+action("<leader>e", "workbench.action.toggleSidebarVisibility")
+action("<S-h>", "workbench.action.previousEditor")
+action("<S-l>", "workbench.action.nextEditor")
+action("<leader>/", "workbench.action.findInFiles")
+action("<leader>ss", "workbench.action.gotoSymbol")
+for _, keys in ipairs({ "<leader>ft", "<leader>fT", "<C-/>" }) do
+  action(keys, "workbench.action.terminal.toggleTerminal")
+end

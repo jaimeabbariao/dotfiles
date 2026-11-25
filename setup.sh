@@ -73,9 +73,9 @@ install_pkg() {
 }
 
 # -------------------------------------------------------
-# 2. Install LazyVim dependencies
+# 2. Install Neovim dependencies
 # -------------------------------------------------------
-echo "=== Installing LazyVim Dependencies ==="
+echo "=== Installing Neovim Dependencies ==="
 echo "Detected package manager: $PKG_MANAGER"
 echo ""
 
@@ -108,6 +108,10 @@ for pair in $PACKAGES; do
     install_pkg "$pkg" || red "  Failed to install $tool — install it manually."
   fi
 done
+
+if command -v nvim &>/dev/null && ! nvim --clean --headless '+lua if not vim.pack then vim.cmd("cq") end' +qa; then
+  red "  Neovim 0.12 or newer is required for vim.pack. Upgrade Neovim before opening the editor."
+fi
 
 # Debian/Ubuntu ship fd-find's binary as `fdfind` to avoid colliding with
 # fdclone, so tools looking for `fd` (Telescope, fzf configs) never find it.

@@ -12,8 +12,8 @@ import tempfile
 
 
 THEMES = {
-    "light": {"ghostty": "Atom One Light", "herdr": "one-light"},
-    "dark": {"ghostty": "Atom One Dark", "herdr": "one-dark"},
+    "light": {"ghostty": "solarized-osaka-light", "herdr": "solarized-light", "rex": "Alpine Milk"},
+    "dark": {"ghostty": "embark", "herdr": "terminal", "rex": "embark"},
 }
 
 
@@ -76,6 +76,9 @@ def refresh_rex(mode):
         return "Rex status failed: %s" % error
     for app in apps:
         error = refresh(["rex", "--autostart=false", "-C", app, "do", "client.appearance.switch_mode", "mode=" + mode], "Rex")
+        if error:
+            return error
+        error = refresh(["rex", "--autostart=false", "-C", app, "do", "client.theme.change", "name=" + THEMES[mode]["rex"]], "Rex")
         if error:
             return error
     return None

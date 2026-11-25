@@ -19,8 +19,8 @@ class ThemeCommandTests(unittest.TestCase):
         self.ghostty = self.root / "ghostty/config"
         self.herdr = self.root / "herdr/config.toml"
         self.mode = self.root / "nvim/theme-mode"
-        self.ghostty.write_text('theme = Atom One Dark\nfont-family = "TX-02"\n#background-opacity = 0.85\n')
-        self.herdr.write_text('[theme]\nname = "one-dark"\nauto_switch = true\n[ui]\nname = "preserve"\n')
+        self.ghostty.write_text('theme = embark\nfont-family = "TX-02"\n#background-opacity = 0.85\n')
+        self.herdr.write_text('[theme]\nname = "terminal"\nauto_switch = true\n[ui]\nname = "preserve"\n')
         self.env = dict(os.environ, XDG_CONFIG_HOME=str(self.root), PATH=str(self.root / 'bin') + os.pathsep + os.environ['PATH'])
         self.env.pop('HERDR_CONFIG_PATH', None)
         self.stub('osascript', 'exit 0')
@@ -45,9 +45,9 @@ esac''')
     def test_light_dark_toggle_and_status(self):
         self.assertEqual(self.run_theme('status').stdout, 'dark\n')
         for command, mode, ghostty, herdr in [
-            ('light', 'light', 'Atom One Light', 'one-light'),
-            ('dark', 'dark', 'Atom One Dark', 'one-dark'),
-            ('toggle', 'light', 'Atom One Light', 'one-light'),
+            ('light', 'light', 'solarized-osaka-light', 'solarized-light'),
+            ('dark', 'dark', 'embark', 'terminal'),
+            ('toggle', 'light', 'solarized-osaka-light', 'solarized-light'),
         ]:
             result = self.run_theme(command)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -59,8 +59,9 @@ esac''')
             self.assertIn('#background-opacity = 0.85\n', self.ghostty.read_text())
         self.assertEqual((self.root / 'reloads').read_text().splitlines(), ['server reload-config'] * 3)
         self.assertEqual((self.root / 'rex-calls').read_text().splitlines(), [
-            '--autostart=false -C app1 do client.appearance.switch_mode mode=' + mode
-            for mode in ['light', 'dark', 'light']
+            '--autostart=false -C app1 do ' + action
+            for mode, theme in [('light', 'Alpine Milk'), ('dark', 'embark'), ('light', 'Alpine Milk')]
+            for action in ['client.appearance.switch_mode mode=' + mode, 'client.theme.change name=' + theme]
         ])
         self.assertEqual(self.run_theme().returncode, 0)
         self.assertEqual(self.mode.read_text(), 'dark\n')
@@ -70,6 +71,18 @@ esac''')
         self.assertEqual(self.run_theme('purple').returncode, 2)
         self.assertEqual(self.ghostty.read_bytes(), original)
         self.assertFalse(self.mode.exists())
+
+    def test_repository_ghostty_config_switches_without_inline_color_overrides(self):
+        config = SCRIPT.parents[1] / 'ghostty/config'
+        self.ghostty.write_text(config.read_text())
+        for mode, theme in [('light', 'solarized-osaka-light'), ('dark', 'embark')]:
+            result = self.run_theme(mode)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            settings = self.ghostty.read_text().splitlines()
+            self.assertIn('theme = ' + theme, settings)
+            overrides = ('palette =', 'background =', 'foreground =', 'cursor-color =', 'selection-')
+            self.assertFalse(any(line.startswith(overrides) for line in settings))
+            self.assertTrue((config.parent / 'themes' / theme).is_file())
 
     def test_invalid_herdr_leaves_all_configs_unchanged(self):
         original = self.ghostty.read_bytes()
@@ -117,8 +130,8 @@ esac''')
         result = self.run_theme('light')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.ghostty.is_symlink())
-        self.assertIn('one-light', custom.read_text())
-        self.assertIn('Atom One Light', target.read_text())
+        self.assertIn('solarized-light', custom.read_text())
+        self.assertIn('solarized-osaka-light', target.read_text())
 
 
 if __name__ == '__main__':

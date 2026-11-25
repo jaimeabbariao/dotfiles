@@ -33,3 +33,7 @@ theme() {
 
 eval "$(mise activate zsh)"
 eval "$(starship init zsh)"
+
+export CODER_CONFIGSSH_DISABLE_AUTOSTART=true
+
+export CODER_SSH_DISABLE_AUTOSTART=true
