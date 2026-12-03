@@ -112,8 +112,9 @@ theme status
 
 Running `theme` without an argument toggles the mode. Adapted from
 [ja153903/dotfiles](https://github.com/ja153903/dotfiles/tree/b594a7ab9f5c5b3e3fd4bfafca72ed97a4e087ad),
-the command switches Ghostty and Neovim between Solarized Osaka Light and Embark.
-Herdr uses Solarized Light in light mode and inherits the terminal palette in dark mode.
+the command switches Neovim between the light and dark variants of
+[vscode.nvim](https://github.com/Mofiqul/vscode.nvim). Ghostty uses matching VS Code
+palettes, and Herdr inherits the terminal palette in both modes.
 Each running Rex app switches to Alpine Milk in light mode and Embark in dark mode.
 It saves the mode in `nvim/theme-mode`, which Git ignores. The default is dark.
 Theme changes edit the linked Ghostty and Herdr configs, so those changes appear in `git diff`.

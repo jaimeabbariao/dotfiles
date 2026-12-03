@@ -1,7 +1,6 @@
 local github = "https://github.com/"
 vim.pack.add({
-  github .. "craftzdog/solarized-osaka.nvim",
-  { src = github .. "embark-theme/vim", name = "embark" },
+  github .. "Mofiqul/vscode.nvim",
   github .. "folke/snacks.nvim",
   github .. "folke/zen-mode.nvim",
   github .. "nvim-lua/plenary.nvim",

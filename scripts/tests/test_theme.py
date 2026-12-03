@@ -19,8 +19,8 @@ class ThemeCommandTests(unittest.TestCase):
         self.ghostty = self.root / "ghostty/config"
         self.herdr = self.root / "herdr/config.toml"
         self.mode = self.root / "nvim/theme-mode"
-        self.ghostty.write_text('theme = embark\nfont-family = "TX-02"\n#background-opacity = 0.85\n')
-        self.herdr.write_text('[theme]\nname = "terminal"\nauto_switch = true\n[ui]\nname = "preserve"\n')
+        self.ghostty.write_text('theme = vscode-dark\nfont-family = "TX-02"\n#background-opacity = 0.85\n')
+        self.herdr.write_text('[theme]\nname = "solarized-light"\nauto_switch = true\n[ui]\nname = "preserve"\n')
         self.env = dict(os.environ, XDG_CONFIG_HOME=str(self.root), PATH=str(self.root / 'bin') + os.pathsep + os.environ['PATH'])
         self.env.pop('HERDR_CONFIG_PATH', None)
         self.stub('osascript', 'exit 0')
@@ -45,9 +45,9 @@ esac''')
     def test_light_dark_toggle_and_status(self):
         self.assertEqual(self.run_theme('status').stdout, 'dark\n')
         for command, mode, ghostty, herdr in [
-            ('light', 'light', 'solarized-osaka-light', 'solarized-light'),
-            ('dark', 'dark', 'embark', 'terminal'),
-            ('toggle', 'light', 'solarized-osaka-light', 'solarized-light'),
+            ('light', 'light', 'vscode-light', 'terminal'),
+            ('dark', 'dark', 'vscode-dark', 'terminal'),
+            ('toggle', 'light', 'vscode-light', 'terminal'),
         ]:
             result = self.run_theme(command)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -75,7 +75,7 @@ esac''')
     def test_repository_ghostty_config_switches_without_inline_color_overrides(self):
         config = SCRIPT.parents[1] / 'ghostty/config'
         self.ghostty.write_text(config.read_text())
-        for mode, theme in [('light', 'solarized-osaka-light'), ('dark', 'embark')]:
+        for mode, theme in [('light', 'vscode-light'), ('dark', 'vscode-dark')]:
             result = self.run_theme(mode)
             self.assertEqual(result.returncode, 0, result.stderr)
             settings = self.ghostty.read_text().splitlines()
@@ -130,8 +130,8 @@ esac''')
         result = self.run_theme('light')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.ghostty.is_symlink())
-        self.assertIn('solarized-light', custom.read_text())
-        self.assertIn('solarized-osaka-light', target.read_text())
+        self.assertIn('terminal', custom.read_text())
+        self.assertIn('vscode-light', target.read_text())
 
 
 if __name__ == '__main__':

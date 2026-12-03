@@ -1,4 +1,4 @@
-theme = embark
+theme = vscode-dark
 font-family = "PlemolJP Console NF"
 font-thicken = true
 

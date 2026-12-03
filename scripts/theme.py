@@ -12,8 +12,8 @@ import tempfile
 
 
 THEMES = {
-    "light": {"ghostty": "solarized-osaka-light", "herdr": "solarized-light", "rex": "Alpine Milk"},
-    "dark": {"ghostty": "embark", "herdr": "terminal", "rex": "embark"},
+    "light": {"ghostty": "vscode-light", "herdr": "terminal", "rex": "Alpine Milk"},
+    "dark": {"ghostty": "vscode-dark", "herdr": "terminal", "rex": "embark"},
 }
 
 

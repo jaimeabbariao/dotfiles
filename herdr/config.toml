@@ -11,6 +11,7 @@ auto_switch = false
 # Built-in themes: catppuccin, terminal, tokyo-night, dracula, nord,
 #                  gruvbox, one-dark, solarized, kanagawa, rose-pine,
 #                  vesper
+# Inherit Ghostty's VS Code palette in both light and dark modes.
 name = "terminal"
 
 # Follow host terminal light/dark appearance and switch Herdr UI themes.
