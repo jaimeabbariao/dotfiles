@@ -34,10 +34,9 @@ vim.lsp.config(
   "jsonls",
   { settings = { json = { schemas = require("schemastore").json.schemas(), validate = { enable = true } } } }
 )
-local servers = { "bashls", "copilot", "eslint", "jsonls", "lua_ls", "rubocop", "ruby_lsp", "sorbet" }
+local servers = { "bashls", "copilot", "eslint", "jsonls", "lua_ls", "rubocop", "ruby_lsp", "sorbet", "vtsls" }
 require("mason-lspconfig").setup({ ensure_installed = servers, automatic_enable = false })
 vim.lsp.enable(servers)
-vim.lsp.enable("tsc")
 require("nvim-treesitter").install({ "bash", "json", "lua", "ruby", "rust", "javascript", "typescript", "tsx" })
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(event)
